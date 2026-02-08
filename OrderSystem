@@ -1,1 +1,184 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OrderSystem
+{
+    // -----------------------------
+    // 1. Класс Product (Товар)
+    // -----------------------------
+    public class Product
+    {
+        public string Name { get; private set; }
+        public double Price { get; private set; }
+        public int Quantity { get; private set; }
+
+        public Product(string name, double price, int quantity)
+        {
+            Name = name;
+            Price = price;
+            Quantity = quantity;
+        }
+
+        public double GetTotalPrice()
+        {
+            return Price * Quantity;
+        }
+
+        public void ShowInfo()
+        {
+            Console.WriteLine($"Товар: {Name}, Цена: {Price}, Кол-во: {Quantity}");
+        }
+    }
+
+    // -----------------------------
+    // 2. Класс Order (Заказ)
+    // -----------------------------
+    public class Order
+    {
+        private List<Product> products = new List<Product>();
+
+        public void AddProduct(Product product)
+        {
+            products.Add(product);
+            Console.WriteLine($"Товар \"{product.Name}\" добавлен в заказ");
+        }
+
+        public double GetTotalAmount()
+        {
+            return products.Sum(p => p.GetTotalPrice());
+        }
+
+        public void ShowOrder()
+        {
+            Console.WriteLine("\n🧾 Состав заказа:");
+            foreach (var product in products)
+            {
+                product.ShowInfo();
+            }
+            Console.WriteLine($"Итого: {GetTotalAmount()} ₸");
+        }
+    }
+
+    // -----------------------------
+    // 3. Оплата
+    // -----------------------------
+    public interface IPayment
+    {
+        void Pay(double amount);
+    }
+
+    public class CardPayment : IPayment
+    {
+        public void Pay(double amount)
+        {
+            Console.WriteLine($"💳 Оплата картой на сумму {amount} ₸");
+        }
+    }
+
+    public class CashPayment : IPayment
+    {
+        public void Pay(double amount)
+        {
+            Console.WriteLine($"💵 Оплата наличными на сумму {amount} ₸");
+        }
+    }
+
+    // -----------------------------
+    // 4. Доставка
+    // -----------------------------
+    public interface IDelivery
+    {
+        void Deliver();
+    }
+
+    public class CourierDelivery : IDelivery
+    {
+        public void Deliver()
+        {
+            Console.WriteLine("🚚 Доставка курьером");
+        }
+    }
+
+    public class PickupDelivery : IDelivery
+    {
+        public void Deliver()
+        {
+            Console.WriteLine("🏬 Самовывоз");
+        }
+    }
+
+    // -----------------------------
+    // 5. Уведомления
+    // -----------------------------
+    public interface INotification
+    {
+        void Send(string message);
+    }
+
+    public class EmailNotification : INotification
+    {
+        public void Send(string message)
+        {
+            Console.WriteLine($"📧 Email: {message}");
+        }
+    }
+
+    // -----------------------------
+    // 6. Сервис обработки заказа
+    // -----------------------------
+    public class OrderService
+    {
+        private IPayment payment;
+        private IDelivery delivery;
+        private INotification notification;
+
+        public OrderService(IPayment payment, IDelivery delivery, INotification notification)
+        {
+            this.payment = payment;
+            this.delivery = delivery;
+            this.notification = notification;
+        }
+
+        public void ProcessOrder(Order order)
+        {
+            double total = order.GetTotalAmount();
+
+            payment.Pay(total);
+            delivery.Deliver();
+            notification.Send("Ваш заказ успешно оформлен!");
+        }
+    }
+
+    // -----------------------------
+    // 7. Тестирование (Main)
+    // -----------------------------
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Order order = new Order();
+
+            Product p1 = new Product("Ноутбук", 350000, 1);
+            Product p2 = new Product("Мышь", 5000, 2);
+
+            order.AddProduct(p1);
+            order.AddProduct(p2);
+
+            order.ShowOrder();
+
+            IPayment payment = new CardPayment();
+            IDelivery delivery = new CourierDelivery();
+            INotification notification = new EmailNotification();
+
+            OrderService service = new OrderService(payment, delivery, notification);
+
+            Console.WriteLine("\n📦 Оформление заказа:");
+            service.ProcessOrder(order);
+
+            Console.WriteLine("\nНажмите любую клавишу для выхода...");
+            Console.ReadKey();
+        }
+    }
+}
 
